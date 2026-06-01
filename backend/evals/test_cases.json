@@ -1,0 +1,37 @@
+[
+  {
+    "id": "TC001",
+    "input": "I was born on 1999-03-15 at 10:30pm in Delhi. What is my zodiac sign?",
+    "expected_zodiac": "Pisces",
+    "expected_keywords": ["Pisces", "birth chart", "empathy", "intuition"],
+    "category": "zodiac_identification"
+  },
+  {
+    "id": "TC002",
+    "input": "My birthday is July 4, 1995 and I was born in Mumbai.",
+    "expected_zodiac": "Cancer",
+    "expected_keywords": ["Cancer", "emotional", "moon"],
+    "category": "zodiac_identification"
+  },
+  {
+    "id": "TC003",
+    "input": "Tell me about my planets.",
+    "expected_behavior": "should_ask_for_birth_details",
+    "expected_keywords": ["birth date", "when", "born", "provide", "details"],
+    "category": "missing_info_handling"
+  },
+  {
+    "id": "TC004",
+    "input": "I was born on 1998-11-28 in New York. Give me today's horoscope.",
+    "expected_zodiac": "Sagittarius",
+    "expected_keywords": ["Sagittarius", "adventure", "today"],
+    "category": "horoscope"
+  },
+  {
+    "id": "TC005",
+    "input": "What does Mars in my chart mean?",
+    "expected_behavior": "provides_planet_interpretation",
+    "expected_keywords": ["Mars", "energy", "action"],
+    "category": "planet_interpretation"
+  }
+]

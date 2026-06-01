@@ -1,0 +1,16 @@
+# Node.js
+**/node_modules/
+**/dist/
+frontend/dist/
+
+# Python
+**/__pycache__/
+**/.pytest_cache/
+**/*.pyc
+backend/.env
+
+# Local development and IDEs
+.vscode/
+.idea/
+.DS_Store
+*.log

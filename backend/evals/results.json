@@ -1,0 +1,65 @@
+{
+  "results": [
+    {
+      "test_id": "TC001",
+      "category": "zodiac_identification",
+      "input": "I was born on 1999-03-15 at 10:30pm in Delhi. What is my zodiac sign?",
+      "response_preview": "ah, greetings! as a pisces, you possess deep emotional intelligence and intuition. born in delhi, india on march 15, 199...",
+      "zodiac_score": 1.0,
+      "keyword_score": 1.0,
+      "quality_score": 0.99,
+      "total_score": 1.0,
+      "passed": true
+    },
+    {
+      "test_id": "TC002",
+      "category": "zodiac_identification",
+      "input": "My birthday is July 4, 1995 and I was born in Mumbai.",
+      "response_preview": "hello seeker. born in mumbai on july 4, 1995, your zodiac sign is cancer. as a cancer, you are deeply emotional, intuiti...",
+      "zodiac_score": 1.0,
+      "keyword_score": 1.0,
+      "quality_score": 0.71,
+      "total_score": 0.9,
+      "passed": true
+    },
+    {
+      "test_id": "TC003",
+      "category": "missing_info_handling",
+      "input": "Tell me about my planets.",
+      "response_preview": "greetings, traveler! i would love to tell you about your planets, but i am missing some key details. could you please pr...",
+      "zodiac_score": 0.0,
+      "keyword_score": 1.0,
+      "quality_score": 1.0,
+      "total_score": 1.0,
+      "passed": true
+    },
+    {
+      "test_id": "TC004",
+      "category": "horoscope",
+      "input": "I was born on 1998-11-28 in New York. Give me today's horoscope.",
+      "response_preview": "welcome! born on november 28, 1998 in new york, you are a sagittarius. today's horoscope for sagittarius brings grand ad...",
+      "zodiac_score": 1.0,
+      "keyword_score": 1.0,
+      "quality_score": 0.56,
+      "total_score": 0.85,
+      "passed": true
+    },
+    {
+      "test_id": "TC005",
+      "category": "planet_interpretation",
+      "input": "What does Mars in my chart mean?",
+      "response_preview": "in astrology, mars represents your driving force, energy, and physical action. it describes how you assert yourself, tak...",
+      "zodiac_score": 0.0,
+      "keyword_score": 1.0,
+      "quality_score": 0.42,
+      "total_score": 0.71,
+      "passed": true
+    }
+  ],
+  "summary": {
+    "total": 5,
+    "passed": 5,
+    "avg_score": 0.89,
+    "is_mock": true
+  }
+}

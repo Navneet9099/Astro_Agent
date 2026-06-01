@@ -1,0 +1,861 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&display=swap');
+
+:root {
+  --bg-cosmic: linear-gradient(135deg, #0b071e 0%, #110935 45%, #05030f 100%);
+  --panel-glass: rgba(16, 12, 42, 0.45);
+  --border-glass: rgba(138, 43, 226, 0.25);
+  --border-glass-active: rgba(212, 175, 55, 0.5);
+  
+  /* Cosmic color palette */
+  --c-text-primary: #f0ecfc;
+  --c-text-muted: #a69bbd;
+  --c-gold: #d4af37;
+  --c-gold-hover: #f3cf58;
+  --c-gold-glow: rgba(212, 175, 55, 0.35);
+  --c-nebula-violet: #8a2be2;
+  --c-nebula-violet-glow: rgba(138, 43, 226, 0.4);
+  --c-nebula-pink: #ff1493;
+  --c-stellar-blue: #00f0ff;
+  --c-stellar-blue-glow: rgba(0, 240, 255, 0.35);
+  
+  --font-sans: 'Outfit', sans-serif;
+  --font-serif: 'Playfair Display', serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--bg-cosmic);
+  color: var(--c-text-primary);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* Cosmic background elements */
+body::before {
+  content: '';
+  position: absolute;
+  top: 15%;
+  left: 20%;
+  width: 450px;
+  height: 450px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--c-nebula-violet-glow) 0%, transparent 70%);
+  filter: blur(50px);
+  z-index: -1;
+  animation: floatOrb 25s infinite ease-in-out alternate;
+}
+
+body::after {
+  content: '';
+  position: absolute;
+  bottom: 15%;
+  right: 15%;
+  width: 500px;
+  height: 500px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(0, 240, 255, 0.15) 0%, transparent 70%);
+  filter: blur(60px);
+  z-index: -1;
+  animation: floatOrb 35s infinite ease-in-out alternate-reverse;
+}
+
+@keyframes floatOrb {
+  0% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(40px, -50px) scale(1.1); }
+  100% { transform: translate(-20px, 30px) scale(0.9); }
+}
+
+/* Glassmorphic layout */
+.app-container {
+  width: 92vw;
+  max-width: 1200px;
+  height: 90vh;
+  max-height: 850px;
+  background: var(--panel-glass);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border: 1px solid var(--border-glass);
+  border-radius: 24px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6), 
+              0 0 40px rgba(138, 43, 226, 0.15);
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  overflow: visible;
+  position: relative;
+}
+
+@media (max-width: 768px) {
+  .app-container {
+    grid-template-columns: 1fr;
+    height: 95vh;
+  }
+  .sidebar {
+    position: fixed;
+    left: -280px;          /* hidden off-screen by default */
+    top: 0;
+    height: 100vh;
+    width: 260px;
+    z-index: 1000;
+    transition: left 0.3s ease;
+    display: flex !important; /* ensure it uses flex display when active */
+  }
+  .sidebar.open {
+    left: 0;               /* slides in when toggle clicked */
+  }
+  .chat-window {
+    width: 100%;           /* full width when sidebar hidden */
+    margin-left: 0;
+  }
+}
+
+/* Sidebar styling (Left side / birth form + metadata) */
+.sidebar {
+  border-right: 1px solid var(--border-glass);
+  background: rgba(8, 5, 25, 0.4);
+  padding: 24px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 260px;
+  width: 260px;
+  flex-shrink: 0;
+  overflow: visible;
+  box-sizing: border-box;
+}
+
+.sidebar-header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0 0 20px 0;
+  white-space: nowrap;    /* prevent text wrapping causing clipping */
+}
+
+.logo-icon {
+  font-size: 3rem;
+  margin-bottom: 10px;
+  display: inline-block;
+  animation: pulseStars 3s infinite ease-in-out;
+}
+
+@keyframes pulseStars {
+  0%, 100% { transform: scale(1); filter: drop-shadow(0 0 5px var(--c-gold)); }
+  50% { transform: scale(1.08); filter: drop-shadow(0 0 15px var(--c-stellar-blue)); }
+}
+
+.sidebar-logo,
+.sidebar-header h1 {
+  font-family: var(--font-serif);
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  white-space: nowrap;
+  overflow: visible;      /* ← critical */
+  background: linear-gradient(to right, #ffffff, var(--c-gold), #ffffff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.sidebar-tagline,
+.sidebar-header p {
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: visible;
+  color: var(--c-text-muted);
+  margin-top: 8px;
+}
+
+/* Cosmic Form inputs */
+.birth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin-bottom: 40px;
+}
+
+.form-title {
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  color: var(--c-gold);
+  text-align: center;
+  margin-bottom: 5px;
+  position: relative;
+}
+
+.form-title::after {
+  content: '';
+  display: block;
+  width: 40px;
+  height: 1px;
+  background: var(--c-gold);
+  margin: 8px auto 0 auto;
+  opacity: 0.5;
+}
+
+.input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sidebar-form-label,
+.input-label,
+.field-label {
+  white-space: nowrap;
+  overflow: visible;
+  display: block;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+  color: var(--c-text-muted);
+}
+
+.cosmic-input {
+  background: rgba(5, 3, 15, 0.6);
+  border: 1px solid var(--border-glass);
+  padding: 12px 16px;
+  border-radius: 12px;
+  color: var(--c-text-primary);
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  outline: none;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.4);
+}
+
+.cosmic-input:focus {
+  border-color: var(--c-gold);
+  box-shadow: 0 0 12px rgba(212, 175, 55, 0.25),
+              inset 0 2px 4px rgba(0,0,0,0.4);
+  background: rgba(16, 12, 42, 0.85);
+}
+
+/* Custom color & styles for Date (DOB) and Time Pickers */
+input[type="date"].cosmic-input,
+input[type="time"].cosmic-input {
+  color: var(--c-gold);
+  border-color: rgba(212, 175, 55, 0.4);
+  font-weight: 500;
+}
+
+/* Custom color for browser-native calendar and clock picker indicators */
+.cosmic-input::-webkit-calendar-picker-indicator {
+  filter: invert(73%) sepia(82%) saturate(350%) hue-rotate(5deg) brightness(95%) contrast(85%); /* turns default grey icon into our premium cosmic Gold (#d4af37) */
+  cursor: pointer;
+  border-radius: 6px;
+  padding: 4px;
+  transition: all 0.3s ease;
+}
+
+.cosmic-input::-webkit-calendar-picker-indicator:hover {
+  background: rgba(212, 175, 55, 0.2);
+  transform: scale(1.1);
+}
+
+/* Interactive Cosmic Button */
+.cosmic-btn {
+  background: linear-gradient(135deg, var(--c-nebula-violet) 0%, #4b0082 100%);
+  color: #fff;
+  border: 1px solid rgba(255,255,255,0.1);
+  padding: 14px 20px;
+  border-radius: 12px;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(138, 43, 226, 0.3),
+              0 0 10px rgba(0, 240, 255, 0.1);
+}
+
+.cosmic-btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+  transition: all 0.6s ease;
+}
+
+.cosmic-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 30px rgba(138, 43, 226, 0.45),
+              0 0 15px rgba(0, 240, 255, 0.25);
+  border-color: var(--c-gold);
+}
+
+.cosmic-btn:hover::before {
+  left: 100%;
+}
+
+.cosmic-btn:active {
+  transform: translateY(1px);
+}
+
+/* Chat area styling (Right side / chat conversation) */
+.chat-window {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: rgba(10, 8, 30, 0.2);
+}
+
+.chat-header {
+  padding: 24px 32px;
+  border-bottom: 1px solid var(--border-glass);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: rgba(8, 5, 25, 0.5);
+}
+
+.chat-header-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.status-indicator {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #00ff66;
+  box-shadow: 0 0 10px #00ff66;
+  display: inline-block;
+  animation: pulseGlow 2s infinite ease-in-out;
+}
+
+@keyframes pulseGlow {
+  0%, 100% { transform: scale(1); opacity: 0.6; }
+  50% { transform: scale(1.3); opacity: 1; }
+}
+
+.chat-header h2 {
+  font-family: var(--font-serif);
+  font-size: 1.4rem;
+  color: #fff;
+}
+
+.messages-list {
+  flex: 1;
+  padding: 32px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  scroll-behavior: smooth;
+}
+
+/* Custom Scrollbar for premium feel */
+.messages-list::-webkit-scrollbar,
+.sidebar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.messages-list::-webkit-scrollbar-track,
+.sidebar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.messages-list::-webkit-scrollbar-thumb,
+.sidebar::-webkit-scrollbar-thumb {
+  background: var(--border-glass);
+  border-radius: 3px;
+}
+
+.messages-list::-webkit-scrollbar-thumb:hover,
+.sidebar::-webkit-scrollbar-thumb:hover {
+  background: var(--c-gold);
+}
+
+/* Message Bubble Stylings */
+.message-row {
+  display: flex;
+  width: 100%;
+}
+
+.message-row.user {
+  justify-content: flex-end;
+}
+
+.message-row.assistant {
+  justify-content: flex-start;
+}
+
+.message-bubble {
+  max-width: 80%;
+  padding: 16px 20px;
+  border-radius: 18px;
+  font-size: 1rem;
+  line-height: 1.6;
+  position: relative;
+  animation: fadeInUp 0.4s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+  word-break: break-word;
+  overflow-wrap: break-word;
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(15px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.message-row.user .message-bubble {
+  background: linear-gradient(135deg, rgba(138, 43, 226, 0.45) 0%, rgba(75, 0, 130, 0.35) 100%);
+  border: 1px solid var(--border-glass);
+  color: var(--c-text-primary);
+  border-bottom-right-radius: 4px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+}
+
+.message-row.assistant .message-bubble {
+  background: rgba(18, 14, 48, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: var(--c-text-primary);
+  border-bottom-left-radius: 4px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+}
+
+.message-bubble h3 {
+  font-family: var(--font-serif);
+  color: var(--c-gold);
+  margin-bottom: 8px;
+  font-size: 1.1rem;
+}
+
+.message-bubble p {
+  margin-bottom: 12px;
+}
+
+.message-bubble p:last-child {
+  margin-bottom: 0;
+}
+
+/* Base message text — white, normal weight */
+.ai-message .message-content {
+  color: #E8E8F0;           /* soft white — readable on dark bg */
+  font-weight: 400;          /* normal — NOT bold */
+  font-size: 15px;
+  line-height: 1.75;
+}
+
+/* Bold markdown (**text**) — accent color, bold */
+.ai-message .message-content strong,
+.ai-message .message-content b {
+  color: #C4B5FD;            /* soft purple — themed accent */
+  font-weight: 600;
+}
+
+/* Section emoji headings (e.g. 🌟 Your Sun Sign:) */
+.ai-message .message-content p:has(strong:first-child) {
+  margin-top: 16px;
+  margin-bottom: 6px;
+}
+
+/* Italic text */
+.ai-message .message-content em,
+.ai-message .message-content i {
+  color: #A78BFA;            /* lighter purple for italic */
+  font-style: italic;
+  font-weight: 400;
+}
+
+/* Bullet lists */
+.ai-message .message-content ul {
+  list-style: none;
+  padding-left: 4px;
+  margin: 8px 0;
+}
+.ai-message .message-content ul li {
+  color: #E8E8F0;
+  font-weight: 400;
+  padding: 3px 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.ai-message .message-content ul li::before {
+  content: "•";
+  color: #7C3AED;           /* purple bullet */
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+/* The celestial success header line */
+.ai-message .message-content p:first-child strong {
+  color: #34D399;           /* green for success/welcome line */
+  font-size: 16px;
+}
+
+/* Coordinates / technical data — monospace, muted */
+.ai-message .message-content code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: #94A3B8;
+  background: rgba(255,255,255,0.06);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
+/* Thinking Steps badges styled as dynamic, modern timelines */
+.thinking-steps-container {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: rgba(5, 3, 15, 0.4);
+  border: 1px dashed var(--border-glass);
+  border-radius: 16px;
+  padding: 20px;
+  margin: 10px 0;
+  width: 100%;
+}
+
+.thinking-title {
+  font-size: 0.85rem;
+  color: var(--c-gold);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.thinking-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 10px;
+}
+
+.tool-step {
+  background: rgba(16, 12, 42, 0.7);
+  border: 1px solid var(--border-glass);
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 0.8rem;
+  color: var(--c-text-muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.3s ease;
+}
+
+.tool-step.active {
+  border-color: var(--c-stellar-blue);
+  color: var(--c-stellar-blue);
+  box-shadow: 0 0 10px rgba(0, 240, 255, 0.15);
+}
+
+.tool-step.completed {
+  border-color: var(--c-gold);
+  color: var(--c-gold);
+  box-shadow: 0 0 10px rgba(212, 175, 55, 0.1);
+}
+
+.tool-icon {
+  font-size: 0.9rem;
+}
+
+.tool-step.completed .tool-icon::before {
+  content: '✓';
+  color: var(--c-gold);
+}
+
+.tool-step.active .tool-icon {
+  animation: rotateSpin 2s infinite linear;
+}
+
+@keyframes rotateSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* Chat Input Row styling */
+.chat-input-container {
+  padding: 24px 32px;
+  background: rgba(8, 5, 25, 0.6);
+  border-top: 1px solid var(--border-glass);
+}
+
+.chat-input-row {
+  display: flex;
+  gap: 16px;
+  position: relative;
+  align-items: center;
+}
+
+.chat-text-input {
+  flex: 1;
+  background: rgba(5, 3, 15, 0.8);
+  border: 1px solid var(--border-glass);
+  padding: 16px 24px;
+  border-radius: 16px;
+  color: var(--c-text-primary);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  outline: none;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.5);
+}
+
+.chat-text-input:focus {
+  border-color: var(--c-stellar-blue);
+  box-shadow: 0 0 16px rgba(0, 240, 255, 0.2),
+              inset 0 2px 4px rgba(0,0,0,0.5);
+  background: rgba(16, 12, 42, 0.95);
+}
+
+.chat-send-btn {
+  background: var(--c-gold);
+  color: #0b071e;
+  border: none;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  cursor: pointer;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transition: all 0.3s ease;
+  font-size: 1.25rem;
+  box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
+}
+
+.chat-send-btn:hover {
+  background: var(--c-gold-hover);
+  transform: scale(1.05);
+  box-shadow: 0 6px 20px rgba(212, 175, 55, 0.5);
+}
+
+.chat-send-btn:active {
+  transform: scale(0.95);
+}
+
+/* Pulsing stars animation in thinking bubbles */
+.star-pulsar {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.star-pulsar span {
+  width: 6px;
+  height: 6px;
+  background-color: var(--c-gold);
+  border-radius: 50%;
+  animation: bounceDot 1.4s infinite ease-in-out both;
+}
+
+.star-pulsar span:nth-child(1) { animation-delay: -0.32s; }
+.star-pulsar span:nth-child(2) { animation-delay: -0.16s; }
+
+@keyframes bounceDot {
+  0%, 80%, 100% { transform: scale(0); }
+  40% { transform: scale(1); }
+}
+
+.footer-credits {
+  font-size: 0.75rem;
+  color: var(--c-text-muted);
+  text-align: center;
+  margin-top: auto;
+  opacity: 0.6;
+}
+
+.footer-credits a {
+  color: var(--c-gold);
+  text-decoration: none;
+}
+
+/* Suggestion chips at bottom — prevent overflow on small screens */
+.suggestion-chips {
+  display: flex;
+  flex-wrap: wrap;         /* ← wrap instead of overflow */
+  gap: 8px;
+  padding: 8px 0;
+  margin-bottom: 16px;
+}
+
+.suggestion-chip {
+  white-space: nowrap;
+  font-size: 0.8rem;
+  padding: 6px 14px;
+  border-radius: 20px;
+  cursor: pointer;
+  flex-shrink: 0;
+  background: rgba(138, 43, 226, 0.15);
+  border: 1px solid rgba(138, 43, 226, 0.25);
+  color: #a69bbd;
+  transition: all 0.3s ease;
+  outline: none;
+}
+
+.suggestion-chip:hover {
+  background: rgba(138, 43, 226, 0.3);
+  color: #fff;
+  box-shadow: 0 0 10px rgba(138, 43, 226, 0.2);
+}
+
+/* Location Autocomplete Styles */
+.location-input-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.location-input-inner {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.location-input {
+  width: 100%;
+  background: rgba(5, 3, 15, 0.6);
+  border: 1px solid var(--border-glass);
+  padding: 12px 36px 12px 16px;
+  border-radius: 12px;
+  color: var(--c-text-primary);
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  outline: none;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.4);
+  box-sizing: border-box;
+}
+
+.location-input:focus {
+  border-color: var(--c-gold);
+  box-shadow: 0 0 12px rgba(212, 175, 55, 0.25),
+              inset 0 2px 4px rgba(0,0,0,0.4);
+  background: rgba(16, 12, 42, 0.85);
+}
+
+/* Spinner (rotates while fetching) */
+.location-spinner {
+  position: absolute;
+  right: 12px;
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 16px;
+  animation: spin 1s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Clear × button */
+.location-clear-btn {
+  position: absolute;
+  right: 10px;
+  background: none;
+  border: none;
+  color: var(--c-text-muted);
+  font-size: 18px;
+  cursor: pointer;
+  line-height: 1;
+  padding: 2px 4px;
+}
+
+.location-clear-btn:hover { color: #ffffff; }
+
+/* Dropdown list */
+.location-dropdown {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  background: rgba(16, 12, 42, 0.98);
+  border: 1px solid var(--border-glass-active);
+  border-radius: 12px;
+  list-style: none;
+  padding: 6px 0;
+  margin: 0;
+  z-index: 9999;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.8),
+              0 0 20px rgba(138, 43, 226, 0.15);
+  max-height: 260px;
+  overflow-y: auto;
+  backdrop-filter: blur(10px);
+}
+
+/* Each suggestion row */
+.location-dropdown-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 14px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.location-dropdown-item:hover {
+  background: rgba(138, 43, 226, 0.25);
+  color: #ffffff;
+}
+
+.location-icon {
+  font-size: 14px;
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+.location-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.location-short {
+  font-size: 13px;
+  color: #ffffff;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.location-full {
+  font-size: 11px;
+  color: var(--c-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* No results state */
+.location-no-results {
+  padding: 12px 14px;
+  font-size: 13px;
+  color: var(--c-text-muted);
+  text-align: center;
+}
+
+/* Scrollbar inside dropdown */
+.location-dropdown::-webkit-scrollbar { width: 4px; }
+.location-dropdown::-webkit-scrollbar-track { background: transparent; }
+.location-dropdown::-webkit-scrollbar-thumb {
+  background: var(--border-glass);
+  border-radius: 2px;
+}
+
